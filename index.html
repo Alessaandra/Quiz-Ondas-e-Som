@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Ondas e Som</title>
+    <style>
+        :root {
+            --bg: #0f071a;
+            --card: #1c112d;
+            --primary: #a855f7; /* Roxo Ondulatória */
+            --secondary: #22d3ee; /* Ciano Som */
+            --accent: #f472b6;
+            --text: #f3f4f6;
+            --correct: #10b981;
+            --wrong: #ef4444;
+            --border: #3b2166;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .quiz-container { max-width: 850px; width: 100%; }
+        header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid var(--primary); padding-bottom: 15px; }
+        
+        .score-board { position: sticky; top: 10px; background: var(--primary); color: white; padding: 12px 25px; border-radius: 30px; font-weight: bold; z-index: 100; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4); margin-bottom: 20px; display: flex; gap: 20px; justify-content: center; }
+        
+        .question-card { background: var(--card); border-radius: 12px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--border); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); }
+        h3 { color: var(--secondary); margin-top: 0; }
+        
+        .theory-tip { background: rgba(34, 211, 238, 0.1); border-left: 4px solid var(--secondary); padding: 12px; margin-bottom: 15px; font-size: 0.9rem; font-style: italic; }
+
+        .option-btn { width: 100%; background: #2d1b4d; border: 1px solid var(--border); color: var(--text); padding: 14px; border-radius: 8px; cursor: pointer; text-align: left; margin-bottom: 10px; transition: 0.2s; }
+        .option-btn:hover:not(:disabled) { border-color: var(--secondary); background: #3b2166; }
+        .option-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .feedback { display: none; margin-top: 15px; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.5; border-left: 5px solid; }
+        .correct-box { background: rgba(16, 185, 129, 0.1); border-color: var(--correct); color: #6ee7b7; }
+        .wrong-box { background: rgba(239, 68, 68, 0.1); border-color: var(--wrong); color: #fca5a5; }
+
+        .formula { font-family: 'Courier New', monospace; color: var(--accent); font-weight: bold; }
+
+        #certificate { display: none; background: white; color: #1e1b4b; padding: 50px; border: 15px double var(--primary); text-align: center; margin-top: 30px; border-radius: 10px; }
+        .cert-name { font-size: 2.5rem; font-weight: bold; color: #6b21a8; margin: 20px 0; border-bottom: 2px solid #ddd; }
+
+        .reset-btn { background: #3b2166; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎼 Ondulatória e Acústica</h1>
+    <p>Das vibrações de uma corda ao fenômeno do som</p>
+</header>
+
+<div class="score-board">
+    <span>📡 Ondas Analisadas: <span id="answered">0</span>/15</span>
+    <span>🎯 Acertos: <span id="score">0</span></span>
+</div>
+
+<button class="reset-btn" onclick="resetQuiz()">🔄 Reiniciar Desafio</button>
+
+<div class="quiz-container" id="quiz"></div>
+
+<div id="final-area" style="display:none; text-align:center; width:100%;">
+    <div id="certificate">
+        <p style="letter-spacing: 5px; color: #6b7280;">CERTIFICADO DE COMPETÊNCIA</p>
+        <h2>ESPECIALISTA EM ACÚSTICA</h2>
+        <p>Certificamos que</p>
+        <div class="cert-name" id="userName">NOME DO ALUNO</div>
+        <p>concluiu com sucesso o módulo de análise de ondas e fenômenos sonoros.</p>
+        <p>Aproveitamento: <strong><span id="finalGrade">0</span>%</strong></p>
+    </div>
+    <button onclick="window.print()" style="margin: 30px; padding: 15px 30px; background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 8px;">📄 Imprimir Certificado</button>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "1. O som é um exemplo de qual tipo de onda?",
+            tip: "Pense se o som precisa de um meio para viajar e como ele vibra.",
+            options: ["Onda eletromagnética e transversal", "Onda mecânica e longitudinal", "Onda mecânica e transversal"],
+            correct: 1,
+            explain: "O som é mecânico (precisa de meio) e longitudinal (vibra na mesma direção da propagação)."
+        },
+        {
+            q: "2. Qual a relação matemática entre velocidade (v), comprimento de onda (λ) e frequência (f)?",
+            tip: "Esta é a equação fundamental da ondulatória!",
+            options: ["v = λ / f", "v = λ * f", "f = v * λ"],
+            correct: 1,
+            explain: "Velocidade é igual ao comprimento de onda multiplicado pela frequência.",
+            formula: "v = λ \cdot f"
+        },
+        {
+            q: "3. Uma onda tem frequência de 100 Hz. Qual é o seu período (T)?",
+            tip: "O período é o inverso da frequência.",
+            options: ["0,01 s", "1 s", "100 s"],
+            correct: 0,
+            explain: "T = 1 / f. Logo, 1 / 100 = 0,01 segundos.",
+            formula: "T = 1/f"
+        },
+        {
+            q: "4. Qual fenômeno ocorre quando uma onda sonora bate em um obstáculo e retorna ao emissor?",
+            tip: "O eco é um exemplo clássico disso.",
+            options: ["Refração", "Difração", "Reflexão"],
+            correct: 2,
+            explain: "A reflexão é o retorno da onda ao meio de origem após atingir uma superfície."
+        },
+        {
+            q: "5. Por que a voz de uma pessoa soa diferente da de outra, mesmo cantando a mesma nota?",
+            tip: "Essa é a 'digital' do som.",
+            options: ["Devido à Altura", "Devido à Intensidade", "Devido ao Timbre"],
+            correct: 2,
+            explain: "O timbre permite distinguir sons de mesma frequência emitidos por fontes diferentes."
+        },
+        {
+            q: "6. No Efeito Doppler, quando uma ambulância se APROXIMA de você, o som parece:",
+            tip: "As ondas são 'espremidas' com a aproximação.",
+            options: ["Mais grave (menor frequência)", "Mais agudo (maior frequência)", "Com a mesma altura"],
+            correct: 1,
+            explain: "A aproximação faz com que o observador receba mais frentes de onda por segundo, aumentando a frequência percebida."
+        },
+        {
+            q: "7. O que determina a ALTURA de um som na Física?",
+            tip: "Cuidado: no dia a dia usamos 'altura' para volume, mas na Física é diferente!",
+            options: ["A amplitude", "A frequência", "A velocidade"],
+            correct: 1,
+            explain: "Sons 'altos' são agudos (alta frequência) e sons 'baixos' são graves (baixa frequência)."
+        },
+        {
+            q: "8. Qual fenômeno permite que você ouça alguém falando atrás de um muro?",
+            tip: "É a capacidade da onda de contornar obstáculos.",
+            options: ["Refração", "Difração", "Polarização"],
+            correct: 1,
+            explain: "A difração é o desvio ou espalhamento das ondas ao encontrar fendas ou obstáculos."
+        },
+        {
+            q: "9. O que acontece com a velocidade de uma onda sonora ao passar do ar para a água?",
+            tip: "O som prefere meios onde as moléculas estão mais próximas.",
+            options: ["Aumenta", "Diminui", "Permanece a mesma"],
+            correct: 0,
+            explain: "Em geral, o som viaja mais rápido em líquidos do que em gases, e mais rápido em sólidos do que em líquidos."
+        },
+        {
+            q: "10. Se dobrarmos a amplitude de uma onda sonora, o que estamos alterando?",
+            tip: "A amplitude está ligada à energia transportada.",
+            options: ["A nota musical", "O volume (intensidade)", "A velocidade"],
+            correct: 1,
+            explain: "A amplitude define a intensidade sonora (nível de decibéis)."
+        },
+        {
+            q: "11. Ondas eletromagnéticas, como a luz, podem viajar no vácuo?",
+            tip: "Pense na luz do Sol chegando à Terra.",
+            options: ["Sim", "Não", "Apenas se tiverem alta frequência"],
+            correct: 0,
+            explain: "Ondas eletromagnéticas consistem em campos elétricos e magnéticos oscilantes, não dependendo de matéria."
+        },
+        {
+            q: "12. Qual a faixa de frequência da audição humana normal?",
+            tip: "Abaixo disso é infrassom, acima é ultrassom.",
+            options: ["0 a 100 Hz", "20 Hz a 20.000 Hz", "1.000 Hz a 1.000.000 Hz"],
+            correct: 1,
+            explain: "O ouvido humano médio capta frequências entre 20 Hz e 20 kHz."
+        },
+        {
+            q: "13. Se uma onda sonora tem λ = 2m e v = 340 m/s, qual sua frequência?",
+            tip: "Use v = λ * f",
+            options: ["170 Hz", "680 Hz", "340 Hz"],
+            correct: 0,
+            explain: "f = v / λ -> 340 / 2 = 170 Hz.",
+            formula: "f = v/\lambda"
+        },
+        {
+            q: "14. A polarização é um fenômeno que ocorre APENAS em ondas:",
+            tip: "Pense na direção da vibração em relação ao movimento.",
+            options: ["Longitudinais", "Transversais", "Mecânicas"],
+            correct: 1,
+            explain: "Apenas ondas transversais (como a luz) podem ser polarizadas. O som, sendo longitudinal, não pode."
+        },
+        {
+            q: "15. Quando duas ondas se encontram e a crista de uma coincide com o vale da outra, ocorre:",
+            tip: "As ondas tentam se cancelar.",
+            options: ["Interferência construtiva", "Interferência destrutiva", "Ressonância"],
+            correct: 1,
+            explain: "A interferência destrutiva ocorre quando as fases estão opostas, reduzindo a amplitude resultante."
+        }
+    ];
+
+    let score = 0, answered = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz');
+        container.innerHTML = "";
+        questions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `
+                <h3>#${index + 1} - Desafio</h3>
+                <div class="theory-tip">💡 ${item.tip}</div>
+                <p>${item.q}</p>
+                <div id="opt-${index}">
+                    ${item.options.map((opt, i) => `<button class="option-btn" onclick="check(${index}, ${i})">${opt}</button>`).join('')}
+                </div>
+                <div class="feedback" id="feed-${index}"></div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    window.check = function(qIdx, optIdx) {
+        const feed = document.getElementById(`feed-${qIdx}`);
+        const buttons = document.getElementById(`opt-${qIdx}`).querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+        
+        if (optIdx === questions[qIdx].correct) {
+            feed.innerHTML = "✅ <b>Sintonizado!</b> " + questions[qIdx].explain + (questions[qIdx].formula ? `<br><span class='formula'>$$${questions[qIdx].formula}$$</span>` : "");
+            feed.className = 'feedback correct-box';
+            score++;
+        } else {
+            feed.innerHTML = "❌ <b>Fora de fase...</b> " + questions[qIdx].explain;
+            feed.className = 'feedback wrong-box';
+        }
+        feed.style.display = 'block';
+        answered++;
+        document.getElementById('score').innerText = score;
+        document.getElementById('answered').innerText = answered;
+        
+        if(window.MathJax) MathJax.typeset();
+        if(answered === questions.length) showFinal();
+    }
+
+    function showFinal() {
+        if(score >= 10) {
+            const nome = prompt("Excelente! Você provou que entende de ondas. Digite seu nome:");
+            document.getElementById('userName').innerText = nome || "Estudante";
+            document.getElementById('finalGrade').innerText = Math.round((score/15)*100);
+            document.getElementById('final-area').style.display = 'block';
+            document.getElementById('certificate').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        } else {
+            alert("Você acertou " + score + "/15. Revise os conceitos de altura, timbre e a equação fundamental e tente novamente!");
+        }
+    }
+
+    function resetQuiz() {
+        score = 0; answered = 0;
+        document.getElementById('score').innerText = "0";
+        document.getElementById('answered').innerText = "0";
+        document.getElementById('final-area').style.display = 'none';
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+</script>
+
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</body>
+</html>
